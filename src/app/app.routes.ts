@@ -1,0 +1,21 @@
+import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/guards';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'organisations' },
+  { path: 'login', canActivate: [guestGuard], loadComponent: () => import('./features/auth/login').then(m => m.Login) },
+  { path: 'inscription', canActivate: [guestGuard], loadComponent: () => import('./features/auth/register').then(m => m.Register) },
+  { path: 'organisations', canActivate: [authGuard], loadComponent: () => import('./features/orgs/org-list').then(m => m.OrgList) },
+  {
+    path: 'org/:organizationId',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/org/org-shell').then(m => m.OrgShell),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'tableau-de-bord' },
+      { path: 'tableau-de-bord', loadComponent: () => import('./features/org/dashboard').then(m => m.Dashboard) },
+      { path: 'membres', loadComponent: () => import('./features/org/members').then(m => m.Members) },
+      { path: 'cotisations', loadComponent: () => import('./features/org/contributions').then(m => m.Contributions) },
+    ],
+  },
+  { path: '**', redirectTo: 'organisations' },
+];
