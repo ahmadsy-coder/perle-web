@@ -13,10 +13,13 @@ Application web Angular (standalone) pour l'API **perle-mobile-api**.
 ```bash
 npm install
 # 1. Démarre l'API perle-mobile-api (par défaut sur http://localhost:3000)
-# 2. Si besoin, adapte l'adresse de l'API dans src/app/core/env.ts
 npm start          # http://localhost:4200
-npm run build      # build de production dans dist/
+npm run build      # build de production dans dist/, API attendue sur /api
 ```
+
+En développement, `src/app/core/env.ts` pointe vers `http://localhost:3000/api`.
+Le build de production utilise `src/app/core/env.production.ts` et attend un
+reverse proxy qui redirige `/api` vers l'API.
 
 ## Droits dans l'interface
 | Action | Rôles |

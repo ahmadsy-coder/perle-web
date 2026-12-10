@@ -56,6 +56,12 @@
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/core/env.ts",
+                  "with": "src/app/core/env.production.ts"
+                }
+              ],
               "budgets": [
                 {
                   "type": "initial",

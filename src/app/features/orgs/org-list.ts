@@ -20,9 +20,11 @@ import { Organization } from '../../core/models';
     <main class="container">
       <div class="page-head">
         <h1>Mes organisations</h1>
-        <button class="btn primary" (click)="showForm.set(!showForm())">
-          {{ showForm() ? 'Annuler' : 'Nouvelle organisation' }}
-        </button>
+        @if (auth.user()?.canCreateOrganization) {
+          <button class="btn primary" (click)="showForm.set(!showForm())">
+            {{ showForm() ? 'Annuler' : 'Nouvelle organisation' }}
+          </button>
+        }
       </div>
 
       @if (showForm()) {
@@ -43,7 +45,13 @@ import { Organization } from '../../core/models';
       @if (error()) { <div class="alert">{{ error() }}</div> }
       @if (loading()) { <p class="muted">Chargement…</p> }
       @else if (orgs().length === 0 && !error()) {
-        <div class="card empty">Tu n'appartiens encore à aucune organisation. Crée la première !</div>
+        <div class="card empty">
+          @if (auth.user()?.canCreateOrganization) {
+            Tu n'appartiens encore à aucune organisation. Crée la première !
+          } @else {
+            Tu n'appartiens encore à aucune organisation. Contacte un administrateur pour en créer une.
+          }
+        </div>
       }
       <div class="grid">
         @for (o of orgs(); track o.id) {
@@ -71,7 +79,14 @@ export class OrgList {
   formError = signal('');
   f = { name: '', type: 'DAHIRA', city: '', description: '' };
 
-  constructor() { this.load(); }
+  constructor() {
+    this.load();
+    if (this.auth.user()?.canCreateOrganization === undefined) {
+      this.auth.refreshCurrentUser().subscribe({
+        error: e => this.error.set(errMsg(e)),
+      });
+    }
+  }
 
   typeLabel = (t: string) => ORG_TYPES[t] ?? t;
   roleLabel = (r: string) => ROLE_LABELS[r] ?? r;
@@ -85,6 +100,7 @@ export class OrgList {
   }
 
   create() {
+    if (!this.auth.user()?.canCreateOrganization) return;
     this.saving.set(true);
     this.formError.set('');
     const body: Record<string, unknown> = { name: this.f.name, type: this.f.type, currency: 'XOF', country: 'Sénégal' };

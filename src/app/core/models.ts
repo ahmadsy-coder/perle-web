@@ -6,6 +6,7 @@ export interface User {
   email?: string | null;
   avatar?: string | null;
   role?: string;
+  canCreateOrganization: boolean;
 }
 
 export interface AuthResult {
