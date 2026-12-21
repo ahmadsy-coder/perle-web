@@ -6,6 +6,7 @@ import { AuthService } from '../../core/auth.service';
 import { FcfaPipe } from '../../core/format.pipe';
 import { ORG_TYPES, ROLE_LABELS, errMsg } from '../../core/labels';
 import { Organization } from '../../core/models';
+import { Observable, map } from 'rxjs';
 
 @Component({
   selector: 'app-org-list',
@@ -15,6 +16,7 @@ import { Organization } from '../../core/models';
       <strong class="brand">Perle</strong>
       <span class="spacer"></span>
       <span class="muted">{{ auth.user()?.prenom }} {{ auth.user()?.nom }}</span>
+      <a routerLink="/profil">Profil</a>
       <button class="btn" (click)="auth.logout()">Déconnexion</button>
     </header>
     <main class="container">
@@ -23,6 +25,17 @@ import { Organization } from '../../core/models';
         <button class="btn primary" (click)="showForm.set(!showForm())">
           {{ showForm() ? 'Annuler' : 'Nouvelle organisation' }}
         </button>
+      </div>
+      <div class="filters">
+        <input placeholder="Rechercher une organisation…" [(ngModel)]="search" (keyup.enter)="load()">
+        <select [(ngModel)]="typeFilter" (ngModelChange)="load()">
+          <option value="">Tous les types</option>
+          @for (t of types; track t[0]) { <option [value]="t[0]">{{ t[1] }}</option> }
+        </select>
+        <button class="btn" (click)="showInactive.set(!showInactive()); load()">
+          {{ showInactive() ? 'Organisations actives' : 'Organisations inactives' }}
+        </button>
+        <button class="btn" (click)="load()">Rechercher</button>
       </div>
 
       @if (showForm()) {
@@ -47,13 +60,24 @@ import { Organization } from '../../core/models';
       }
       <div class="grid">
         @for (o of orgs(); track o.id) {
-          <a class="card org-card" [routerLink]="['/org', o.id, 'tableau-de-bord']">
-            <span class="badge">{{ typeLabel(o.type) }}</span>
-            <h3>{{ o.name }}</h3>
-            <p class="muted">{{ o.city || '—' }} · {{ o._count?.members ?? 0 }} membre(s)</p>
-            <p>Solde : <strong>{{ o.wallet?.currentBalance ?? 0 | fcfa }}</strong></p>
-            <small class="muted">Ton rôle : {{ roleLabel(o.userRole) }}</small>
-          </a>
+          @if (showInactive()) {
+            <article class="card org-card">
+              <span class="badge">{{ typeLabel(o.type) }}</span>
+              <h3>{{ o.name }}</h3>
+              <p class="muted">{{ o.city || '—' }} · {{ o._count?.members ?? 0 }} membre(s)</p>
+              @if (o.userRole === 'ADMIN' || o.userRole === 'SUPER_ADMIN') {
+                <button class="btn primary" (click)="reactivate(o)">Réactiver</button>
+              }
+            </article>
+          } @else {
+            <a class="card org-card" [routerLink]="['/org', o.id, 'tableau-de-bord']">
+              <span class="badge">{{ typeLabel(o.type) }}</span>
+              <h3>{{ o.name }}</h3>
+              <p class="muted">{{ o.city || '—' }} · {{ o._count?.members ?? 0 }} membre(s)</p>
+              <p>Solde : <strong>{{ o.wallet?.currentBalance ?? 0 | fcfa }}</strong></p>
+              <small class="muted">Ton rôle : {{ roleLabel(o.userRole) }}</small>
+            </a>
+          }
         }
       </div>
     </main>
@@ -67,8 +91,11 @@ export class OrgList {
   loading = signal(true);
   error = signal('');
   showForm = signal(false);
+  showInactive = signal(false);
   saving = signal(false);
   formError = signal('');
+  search = '';
+  typeFilter = '';
   f = { name: '', type: 'DAHIRA', city: '', description: '' };
 
   constructor() { this.load(); }
@@ -78,8 +105,18 @@ export class OrgList {
 
   load() {
     this.loading.set(true);
-    this.api.organizations().subscribe({
-      next: o => { this.orgs.set(o); this.loading.set(false); },
+    this.error.set('');
+    const query = { search: this.search.trim(), type: this.typeFilter, page: 1, limit: 50 };
+    let request: Observable<Organization[]>;
+    if (this.showInactive()) {
+      request = this.api.inactiveOrganizations({ page: 1, limit: 50 }).pipe(map(r => r.organizations));
+    } else if (this.search.trim() || this.typeFilter) {
+      request = this.api.searchOrganizations(query).pipe(map(r => r.organizations));
+    } else {
+      request = this.api.organizations();
+    }
+    request.subscribe({
+      next: organizations => { this.orgs.set(organizations); this.loading.set(false); },
       error: e => { this.error.set(errMsg(e)); this.loading.set(false); },
     });
   }
@@ -98,6 +135,13 @@ export class OrgList {
         this.load();
       },
       error: e => { this.formError.set(errMsg(e)); this.saving.set(false); },
+    });
+  }
+
+  reactivate(org: Organization) {
+    this.api.setOrganizationActive(org.id, true).subscribe({
+      next: () => this.load(),
+      error: e => this.error.set(errMsg(e)),
     });
   }
 }

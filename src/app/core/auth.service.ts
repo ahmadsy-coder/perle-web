@@ -33,6 +33,30 @@ export class AuthService {
       .pipe(tap(r => this.setTokens(r.data.accessToken, r.data.refreshToken)));
   }
 
+  currentUser(): Observable<ApiResponse<User>> {
+    return this.http.get<ApiResponse<User>>(`${API_URL}/auth/me`)
+      .pipe(tap(r => {
+        localStorage.setItem(K.user, JSON.stringify(r.data));
+        this.user.set(r.data);
+      }));
+  }
+
+  updateProfile(body: Record<string, unknown>): Observable<ApiResponse<User>> {
+    return this.http.put<ApiResponse<User>>(`${API_URL}/auth/profile`, body)
+      .pipe(tap(r => {
+        localStorage.setItem(K.user, JSON.stringify(r.data));
+        this.user.set(r.data);
+      }));
+  }
+
+  revokeAllTokens(): Observable<ApiResponse<unknown>> {
+    return this.http.post<ApiResponse<unknown>>(`${API_URL}/auth/revoke-all-tokens`, {});
+  }
+
+  setCanCreateOrganization(userId: string, canCreateOrganization: boolean): Observable<ApiResponse<unknown>> {
+    return this.http.patch<ApiResponse<unknown>>(`${API_URL}/auth/can-create-org`, { userId, canCreateOrganization });
+  }
+
   logout(): void {
     const refreshToken = this.refreshToken;
     if (refreshToken) {

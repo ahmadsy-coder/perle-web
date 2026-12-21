@@ -13,6 +13,7 @@ import { OrgContext } from '../../core/org-context';
       <a class="brand" routerLink="/organisations">Perle</a>
       <span class="spacer"></span>
       <span class="muted">{{ auth.user()?.prenom }} {{ auth.user()?.nom }}</span>
+      <a routerLink="/profil">Profil</a>
       <button class="btn" (click)="auth.logout()">Déconnexion</button>
     </header>
     <div class="shell">
@@ -26,6 +27,9 @@ import { OrgContext } from '../../core/org-context';
           <a routerLink="tableau-de-bord" routerLinkActive="active">Tableau de bord</a>
           <a routerLink="membres" routerLinkActive="active">Membres</a>
           <a routerLink="cotisations" routerLinkActive="active">Cotisations</a>
+          <a routerLink="finances" routerLinkActive="active">Finances et services</a>
+          <a routerLink="activites" routerLinkActive="active">Événements et notifications</a>
+          <a routerLink="parametres" routerLinkActive="active">Paramètres</a>
         </nav>
       </aside>
       <main class="content">

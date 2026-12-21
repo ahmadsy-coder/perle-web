@@ -52,6 +52,13 @@ import { OrgContext } from '../../core/org-context';
         <option value="">Tous les statuts</option>
         @for (s of statuses; track s[0]) { <option [value]="s[0]">{{ s[1] }}</option> }
       </select>
+      <select [(ngModel)]="roleFilter" (ngModelChange)="reload()">
+        <option value="">Tous les rôles</option>
+        @for (r of roles; track r) { <option [value]="r">{{ roleLabel(r) }}</option> }
+      </select>
+      <select [(ngModel)]="genderFilter" (ngModelChange)="reload()">
+        <option value="">Tous les genres</option><option value="MALE">Homme</option><option value="FEMALE">Femme</option>
+      </select>
       <button class="btn" (click)="reload()">Rechercher</button>
     </div>
 
@@ -60,7 +67,7 @@ import { OrgContext } from '../../core/org-context';
     @else {
       <div class="card table-wrap">
         <table>
-          <thead><tr><th>N°</th><th>Nom</th><th>Téléphone</th><th>Rôle</th><th>Statut</th></tr></thead>
+          <thead><tr><th>N°</th><th>Nom</th><th>Téléphone</th><th>Rôle</th><th>Statut</th>@if (ctx.isAdmin()) { <th>Actions</th> }</tr></thead>
           <tbody>
             @for (m of members(); track m.id) {
               <tr>
@@ -84,9 +91,15 @@ import { OrgContext } from '../../core/org-context';
                     </select>
                   } @else { <span class="badge" [class]="'st-' + m.status">{{ statusLabel(m.status) }}</span> }
                 </td>
+                @if (ctx.isAdmin()) {
+                  <td class="actions">
+                    <button class="btn small" (click)="edit(m)">Modifier</button>
+                    <button class="btn small" (click)="remove(m)">Supprimer</button>
+                  </td>
+                }
               </tr>
             } @empty {
-              <tr><td colspan="5" class="muted center">Aucun membre trouvé.</td></tr>
+              <tr><td [attr.colspan]="ctx.isAdmin() ? 6 : 5" class="muted center">Aucun membre trouvé.</td></tr>
             }
           </tbody>
         </table>
@@ -98,6 +111,27 @@ import { OrgContext } from '../../core/org-context';
           <button class="btn" [disabled]="p.page >= p.pages" (click)="go(p.page + 1)">Suivant</button>
         </div>
       }
+    }
+    @if (editing(); as m) {
+      <div class="modal-bg" (click)="editing.set(null)">
+        <form class="card modal" (click)="$event.stopPropagation()" (ngSubmit)="saveMember()">
+          <h3>Modifier {{ m.displayInfo.firstName }} {{ m.displayInfo.lastName }}</h3>
+          @if (m.displayInfo.isProvisional) {
+            <label>Prénom <input name="editFirstName" [(ngModel)]="editForm.firstName" required></label>
+            <label>Nom <input name="editLastName" [(ngModel)]="editForm.lastName" required></label>
+            <label>Téléphone <input name="editPhone" [(ngModel)]="editForm.phone" required></label>
+            <label>Email <input name="editEmail" type="email" [(ngModel)]="editForm.email"></label>
+          } @else {
+            <label>Numéro de membre <input name="memberNumber" [(ngModel)]="editForm.memberNumber"></label>
+            <label>Date d’adhésion <input name="joinDate" type="date" [(ngModel)]="editForm.joinDate"></label>
+          }
+          @if (formError()) { <div class="alert">{{ formError() }}</div> }
+          <div class="row">
+            <button type="button" class="btn" (click)="editing.set(null)">Annuler</button>
+            <button class="btn primary" [disabled]="saving()">Enregistrer</button>
+          </div>
+        </form>
+      </div>
     }
   `,
 })
@@ -114,10 +148,14 @@ export class Members {
   showForm = signal(false);
   saving = signal(false);
   formError = signal('');
+  editing = signal<Member | null>(null);
   search = '';
   status = '';
+  roleFilter = '';
+  genderFilter = '';
   page = 1;
   f = { memberType: 'existing', phone: '', firstName: '', lastName: '', gender: '', role: 'MEMBER' };
+  editForm = { firstName: '', lastName: '', phone: '', email: '', memberNumber: '', joinDate: '' };
 
   constructor() { effect(() => { this.organizationId(); this.page = 1; this.load(); }); }
 
@@ -129,7 +167,9 @@ export class Members {
   load() {
     this.loading.set(true);
     this.error.set('');
-    this.api.members(this.organizationId(), { page: this.page, limit: 10, search: this.search, status: this.status }).subscribe({
+    this.api.members(this.organizationId(), {
+      page: this.page, limit: 10, search: this.search, status: this.status, role: this.roleFilter, gender: this.genderFilter,
+    }).subscribe({
       next: r => { this.members.set(r.members); this.pagination.set(r.pagination); this.loading.set(false); },
       error: e => { this.error.set(errMsg(e)); this.loading.set(false); },
     });
@@ -169,6 +209,47 @@ export class Members {
     this.api.setMemberStatus(this.organizationId(), m.id, status).subscribe({
       next: () => (m.status = status as Member['status']),
       error: e => { this.error.set(errMsg(e)); this.load(); },
+    });
+  }
+
+  edit(member: Member) {
+    this.formError.set('');
+    this.editing.set(member);
+    this.editForm = {
+      firstName: member.displayInfo.firstName,
+      lastName: member.displayInfo.lastName,
+      phone: member.displayInfo.phone,
+      email: member.displayInfo.email ?? '',
+      memberNumber: member.memberNumber ?? '',
+      joinDate: member.joinDate ? member.joinDate.slice(0, 10) : '',
+    };
+  }
+
+  saveMember() {
+    const member = this.editing();
+    if (!member) return;
+    this.saving.set(true);
+    this.formError.set('');
+    const request = member.displayInfo.isProvisional
+      ? this.api.updateProvisionalMember(this.organizationId(), member.id, {
+          firstName: this.editForm.firstName, lastName: this.editForm.lastName,
+          phone: this.editForm.phone, email: this.editForm.email,
+        })
+      : this.api.updateMember(this.organizationId(), member.id, {
+          ...(this.editForm.memberNumber ? { memberNumber: this.editForm.memberNumber } : {}),
+          ...(this.editForm.joinDate ? { joinDate: new Date(this.editForm.joinDate).toISOString() } : {}),
+        });
+    request.subscribe({
+      next: () => { this.saving.set(false); this.editing.set(null); this.load(); },
+      error: e => { this.formError.set(errMsg(e)); this.saving.set(false); },
+    });
+  }
+
+  remove(member: Member) {
+    if (!confirm(`Supprimer ${member.displayInfo.firstName} ${member.displayInfo.lastName} de l’organisation ?`)) return;
+    this.api.deleteMember(this.organizationId(), member.id).subscribe({
+      next: () => this.reload(),
+      error: e => this.error.set(errMsg(e)),
     });
   }
 }

@@ -52,6 +52,9 @@ label { display: flex; flex-direction: column; gap: .3rem; font-size: .88rem; fo
 input, select, textarea { font: inherit; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); width: 100%; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); outline-offset: 1px; }
 small { font-weight: 400; }
+.check { flex-direction: row; align-items: center; gap: .55rem; }
+.check input { width: auto; }
+pre { overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; align-items: end; }
 .form-grid .wide { grid-column: 1 / -1; }
 .filters { display: flex; gap: .6rem; margin-bottom: 1rem; flex-wrap: wrap; } .filters input { flex: 1; min-width: 200px; } .filters select { width: auto; }
