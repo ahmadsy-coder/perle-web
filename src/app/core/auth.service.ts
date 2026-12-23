@@ -28,6 +28,15 @@ export class AuthService {
       .pipe(tap(r => this.store(r.data)));
   }
 
+  refreshCurrentUser(): Observable<ApiResponse<User>> {
+    return this.http.get<ApiResponse<User>>(`${API_URL}/auth/me`).pipe(
+      tap(r => {
+        localStorage.setItem(K.user, JSON.stringify(r.data));
+        this.user.set(r.data);
+      }),
+    );
+  }
+
   refresh(): Observable<ApiResponse<AuthResult>> {
     return this.http.post<ApiResponse<AuthResult>>(`${API_URL}/auth/refresh-token`, { refreshToken: this.refreshToken })
       .pipe(tap(r => this.setTokens(r.data.accessToken, r.data.refreshToken)));

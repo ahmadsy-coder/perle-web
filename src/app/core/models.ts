@@ -7,6 +7,7 @@ export interface User {
   avatar?: string | null;
   gender?: 'MALE' | 'FEMALE' | null;
   role?: string;
+  canCreateOrganization: boolean;
 }
 
 export interface AuthResult {
