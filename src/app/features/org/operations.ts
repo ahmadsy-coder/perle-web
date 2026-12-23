@@ -7,6 +7,7 @@ import { FcfaPipe } from '../../core/format.pipe';
 import { errMsg, PAYMENT_METHODS } from '../../core/labels';
 import { Debt, Expense, Member, Pagination, Transaction, Wallet } from '../../core/models';
 import { OrgContext } from '../../core/org-context';
+import { ConfirmDialogService } from '../../shared/confirm-dialog';
 
 type OperationsTab = 'debts' | 'expenses' | 'transactions' | 'wallet' | 'subscription';
 
@@ -261,6 +262,7 @@ type OperationsTab = 'debts' | 'expenses' | 'transactions' | 'wallet' | 'subscri
   `,
 })
 export class Operations {
+  private confirmDialog = inject(ConfirmDialogService);
   organizationId = input.required<string>();
   private api = inject(ApiService);
   ctx = inject(OrgContext);
@@ -394,8 +396,8 @@ export class Operations {
     });
   }
 
-  cancelDebt(debt: Debt) {
-    if (!confirm(`Annuler la dette « ${debt.title} » ?`)) return;
+  async cancelDebt(debt: Debt) {
+    if (!await this.confirmDialog.confirm(`Annuler la dette « ${debt.title} » ?`, 'Annuler cette dette', 'Confirmer')) return;
     this.api.cancelDebt(this.organizationId(), debt.id, '').subscribe({
       next: () => { this.flash('Dette annulée.'); this.loadDebts(); },
       error: e => this.error.set(errMsg(e)),
@@ -560,8 +562,8 @@ export class Operations {
     });
   }
 
-  changePlan(plan: string) {
-    if (!confirm(`Passer l’organisation au plan ${plan} ?`)) return;
+  async changePlan(plan: string) {
+    if (!await this.confirmDialog.confirm(`Passer l’organisation au plan ${plan} ?`, 'Changer de forfait', 'Changer de forfait')) return;
     this.api.changeSubscriptionPlan(this.organizationId(), plan).subscribe({
       next: () => { this.flash('Abonnement mis à jour.'); this.loadSubscription(); },
       error: e => this.error.set(errMsg(e)),

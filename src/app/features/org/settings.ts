@@ -5,6 +5,7 @@ import { ApiService } from '../../core/api.service';
 import { errMsg } from '../../core/labels';
 import { Organization } from '../../core/models';
 import { OrgContext } from '../../core/org-context';
+import { ConfirmDialogService } from '../../shared/confirm-dialog';
 
 @Component({
   selector: 'app-org-settings',
@@ -74,6 +75,7 @@ import { OrgContext } from '../../core/org-context';
   `,
 })
 export class OrgSettings {
+  private confirmDialog = inject(ConfirmDialogService);
   organizationId = input.required<string>();
   private api = inject(ApiService);
   ctx = inject(OrgContext);
@@ -140,17 +142,17 @@ export class OrgSettings {
     });
   }
 
-  setActive(active: boolean) {
+  async setActive(active: boolean) {
     const action = active ? 'réactiver' : 'désactiver';
-    if (!confirm(`Confirmer : ${action} cette organisation ?`)) return;
+    if (!await this.confirmDialog.confirm(`Confirmer : ${action} cette organisation ?`, `${active ? 'Réactiver' : 'Désactiver'} l’organisation`, active ? 'Réactiver' : 'Désactiver')) return;
     this.api.setOrganizationActive(this.organizationId(), active).subscribe({
       next: () => { this.flash(`Organisation ${active ? 'réactivée' : 'désactivée'}.`); this.load(this.organizationId()); },
       error: e => this.error.set(errMsg(e)),
     });
   }
 
-  updateWallet() {
-    if (!confirm('Modifier manuellement le solde du portefeuille ?')) return;
+  async updateWallet() {
+    if (!await this.confirmDialog.confirm('Modifier manuellement le solde du portefeuille ?', 'Modifier le solde', 'Modifier')) return;
     this.saving.set(true); this.error.set('');
     this.api.updateOrganizationWallet(this.organizationId(), { currentBalance: Number(this.currentBalance) }).subscribe({
       next: () => { this.saving.set(false); this.flash('Solde mis à jour.'); this.load(this.organizationId()); },
@@ -158,8 +160,8 @@ export class OrgSettings {
     });
   }
 
-  settleWallet() {
-    if (!confirm('Cette action remet le solde à zéro. Continuer ?')) return;
+  async settleWallet() {
+    if (!await this.confirmDialog.confirm('Cette action remet le solde à zéro. Continuer ?', 'Régler le portefeuille', 'Confirmer')) return;
     this.api.settleOrganizationWallet(this.organizationId(), {}).subscribe({
       next: () => { this.flash('Portefeuille soldé.'); this.load(this.organizationId()); },
       error: e => this.error.set(errMsg(e)),

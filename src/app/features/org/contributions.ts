@@ -7,6 +7,7 @@ import { FcfaPipe } from '../../core/format.pipe';
 import { CONTRIB_STATUS, FREQUENCIES, PAYMENT_METHODS, errMsg, label } from '../../core/labels';
 import { Contribution, Member, Pagination, Plan, Totals } from '../../core/models';
 import { OrgContext } from '../../core/org-context';
+import { ConfirmDialogService } from '../../shared/confirm-dialog';
 
 @Component({
   selector: 'app-contributions',
@@ -193,6 +194,7 @@ import { OrgContext } from '../../core/org-context';
   `,
 })
 export class Contributions {
+  private confirmDialog = inject(ConfirmDialogService);
   organizationId = input.required<string>();
   private api = inject(ApiService);
   ctx = inject(OrgContext);
@@ -319,8 +321,8 @@ export class Contributions {
     });
   }
 
-  cancelContribution(c: Contribution) {
-    if (!confirm('Annuler cette cotisation ?')) return;
+  async cancelContribution(c: Contribution) {
+    if (!await this.confirmDialog.confirm('Annuler cette cotisation ?', 'Annuler cette cotisation', 'Confirmer')) return;
     this.api.cancelContribution(this.organizationId(), c.id, '').subscribe({
       next: () => { this.flash('Cotisation annulée.'); this.load(); },
       error: e => this.error.set(errMsg(e)),

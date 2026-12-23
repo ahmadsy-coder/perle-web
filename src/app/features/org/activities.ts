@@ -6,6 +6,7 @@ import { ApiService } from '../../core/api.service';
 import { errMsg } from '../../core/labels';
 import { Member, NotificationItem, Pagination, PerleEvent } from '../../core/models';
 import { OrgContext } from '../../core/org-context';
+import { ConfirmDialogService } from '../../shared/confirm-dialog';
 
 @Component({
   selector: 'app-activities',
@@ -159,6 +160,7 @@ import { OrgContext } from '../../core/org-context';
   `,
 })
 export class Activities {
+  private confirmDialog = inject(ConfirmDialogService);
   organizationId = input.required<string>();
   private api = inject(ApiService);
   ctx = inject(OrgContext);
@@ -278,15 +280,15 @@ export class Activities {
     });
   }
 
-  cancelEvent(event: PerleEvent) {
-    if (!confirm(`Annuler l’événement « ${event.title} » ?`)) return;
+  async cancelEvent(event: PerleEvent) {
+    if (!await this.confirmDialog.confirm(`Annuler l’événement « ${event.title} » ?`, 'Annuler cet événement', 'Annuler l’événement')) return;
     this.api.cancelEvent(this.organizationId(), event.id).subscribe({
       next: () => { this.flash('Événement annulé.'); this.loadEvents(); }, error: e => this.error.set(errMsg(e)),
     });
   }
 
-  deleteEvent(event: PerleEvent) {
-    if (!confirm(`Supprimer « ${event.title} » ?`)) return;
+  async deleteEvent(event: PerleEvent) {
+    if (!await this.confirmDialog.confirm(`Supprimer « ${event.title} » ?`, 'Supprimer cet événement', 'Supprimer')) return;
     this.api.deleteEvent(this.organizationId(), event.id).subscribe({
       next: () => { this.flash('Événement supprimé.'); this.loadEvents(); }, error: e => this.error.set(errMsg(e)),
     });

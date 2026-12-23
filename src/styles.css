@@ -98,6 +98,9 @@ td select { padding: .3rem .4rem; width: auto; } .actions { display: flex; gap: 
 
 .modal-bg { position: fixed; inset: 0; background: #0008; display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 20; }
 .modal { width: 100%; max-width: 420px; margin: 0; }
+.confirm-modal h2 { margin-top: 0; }
+.confirm-modal p { margin: 1rem 0 1.25rem; }
+.modal-actions { justify-content: flex-end; }
 
 .auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
 .auth-card { width: 100%; max-width: 430px; }

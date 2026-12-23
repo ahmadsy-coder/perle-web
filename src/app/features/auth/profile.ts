@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { errMsg } from '../../core/labels';
+import { ConfirmDialogService } from '../../shared/confirm-dialog';
 
 @Component({
   selector: 'app-profile',
@@ -89,6 +90,7 @@ export class Profile {
   auth = inject(AuthService);
   private api = inject(ApiService);
   private router = inject(Router);
+  private confirmDialog = inject(ConfirmDialogService);
   saving = signal(false);
   error = signal('');
   info = signal('');
@@ -173,15 +175,15 @@ export class Profile {
     });
   }
 
-  revokeAllPushTokens() {
-    if (!confirm('Révoquer les tokens push de tous les appareils ?')) return;
+  async revokeAllPushTokens() {
+    if (!await this.confirmDialog.confirm('Révoquer les tokens push de tous les appareils ?', 'Révoquer les appareils', 'Tout révoquer')) return;
     this.api.revokeAllPushTokens().subscribe({
       next: () => this.flash('Tokens push révoqués.'), error: e => this.error.set(errMsg(e)),
     });
   }
 
-  revokeAllSessions() {
-    if (!confirm('Cette action déconnectera toutes les sessions. Continuer ?')) return;
+  async revokeAllSessions() {
+    if (!await this.confirmDialog.confirm('Cette action déconnectera toutes les sessions. Continuer ?', 'Déconnecter toutes les sessions', 'Déconnecter')) return;
     this.auth.revokeAllTokens().subscribe({
       next: () => { this.auth.clear(); this.router.navigateByUrl('/login'); },
       error: e => this.error.set(errMsg(e)),

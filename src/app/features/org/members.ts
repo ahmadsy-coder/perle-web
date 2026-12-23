@@ -4,6 +4,7 @@ import { ApiService } from '../../core/api.service';
 import { MEMBER_ROLES, MEMBER_STATUS, ROLE_LABELS, errMsg } from '../../core/labels';
 import { Member, Pagination } from '../../core/models';
 import { OrgContext } from '../../core/org-context';
+import { ConfirmDialogService } from '../../shared/confirm-dialog';
 
 @Component({
   selector: 'app-members',
@@ -136,6 +137,7 @@ import { OrgContext } from '../../core/org-context';
   `,
 })
 export class Members {
+  private confirmDialog = inject(ConfirmDialogService);
   organizationId = input.required<string>();
   private api = inject(ApiService);
   ctx = inject(OrgContext);
@@ -245,8 +247,8 @@ export class Members {
     });
   }
 
-  remove(member: Member) {
-    if (!confirm(`Supprimer ${member.displayInfo.firstName} ${member.displayInfo.lastName} de l’organisation ?`)) return;
+  async remove(member: Member) {
+    if (!await this.confirmDialog.confirm(`Supprimer ${member.displayInfo.firstName} ${member.displayInfo.lastName} de l’organisation ?`, 'Supprimer ce membre', 'Supprimer')) return;
     this.api.deleteMember(this.organizationId(), member.id).subscribe({
       next: () => this.reload(),
       error: e => this.error.set(errMsg(e)),
