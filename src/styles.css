@@ -12,6 +12,8 @@
   }
 }
 * { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; }
+body { min-width: 320px; }
 body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
 h1 { font-size: 1.6rem; margin: 0; } h2 { font-size: 1.15rem; margin: .4rem 0 0; } h3 { margin: 0 0 .6rem; }
 a { color: var(--green); text-decoration: none; } a:hover { text-decoration: underline; }
@@ -77,7 +79,7 @@ small { font-weight: 400; }
 .success { background: var(--green-soft); color: var(--green-dark); padding: .65rem .9rem; border-radius: 8px; margin-bottom: 1rem; }
 @media (prefers-color-scheme: dark) { .success { color: var(--green); } }
 
-.table-wrap { overflow-x: auto; padding: 0; }
+.table-wrap { overflow-x: auto; padding: 0; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 th { text-align: left; font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
 th, td { padding: .7rem .9rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -109,6 +111,63 @@ td select { padding: .3rem .4rem; width: auto; } .actions { display: flex; gap: 
 @media (max-width: 760px) {
   .shell { grid-template-columns: 1fr; }
   .sidebar { border-right: none; border-bottom: 1px solid var(--line); padding: .8rem 1rem; }
-  .sidebar nav { flex-direction: row; overflow-x: auto; margin-top: .6rem; }
-  .form-grid { grid-template-columns: 1fr; } .content { padding: 1rem; }
+  .sidebar nav { flex-direction: row; overflow-x: auto; margin-top: .6rem; padding-bottom: .25rem; scrollbar-width: thin; }
+  .sidebar nav a { flex: 0 0 auto; white-space: nowrap; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-grid .wide { grid-column: auto; }
+  .content { padding: 1rem; }
+  .container { padding: 1.1rem .85rem; }
+  .topbar { gap: .65rem; padding: .65rem .85rem; flex-wrap: wrap; }
+  .topbar .spacer { display: none; }
+  .page-head { align-items: flex-start; }
+  .page-head > .btn, .page-head > a.btn { max-width: 100%; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: .65rem; }
+  .row { gap: .5rem; }
+  .row > label { min-width: min(100%, 140px); }
+  .filters { gap: .45rem; }
+  .filters input, .filters select { min-width: 0; flex: 1 1 140px; }
+  .tabs { overflow-x: auto; scrollbar-width: thin; }
+  .tabs button { flex: 0 0 auto; white-space: nowrap; }
+  .actions { gap: .5rem; }
+  .actions .btn { flex: 0 1 auto; }
+  .card { padding: .9rem; }
+  .table-wrap { margin-inline: -.9rem; border-radius: 0; }
+  .table-wrap table { min-width: 560px; }
+  .card > table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  th, td { padding: .6rem .7rem; }
+  .modal-bg { align-items: flex-end; padding: .65rem; }
+  .modal { max-width: none; }
+  .modal-actions { flex-wrap: wrap; }
+  .modal-actions .btn { flex: 1 1 120px; }
+}
+
+@media (max-width: 480px) {
+  h1 { font-size: 1.35rem; }
+  h2 { font-size: 1.05rem; }
+  .topbar { font-size: .9rem; }
+  .topbar .brand { font-size: 1.15rem; }
+  .topbar > a:not(.brand), .topbar > button { font-size: .82rem; padding: .45rem .6rem; }
+  .container, .content { padding: .8rem .65rem; }
+  .card { padding: .8rem; }
+  .row { display: block; }
+  .row > label { min-width: 0; }
+  .actions .btn { flex: 1 1 100%; }
+  .password-input .btn { flex: 0 0 auto; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpi strong { font-size: 1.1rem; overflow-wrap: anywhere; }
+  input, select, textarea { font-size: 16px; }
+  .bars { gap: .35rem; height: 160px; }
+  .bar-col { font-size: .72rem; }
+  .sidebar nav a { padding: .5rem .65rem; font-size: .88rem; }
+}
+
+@media (min-width: 1200px) {
+  .container { max-width: 1120px; }
+  .content { padding: 2rem; }
+  .shell { grid-template-columns: 260px minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
