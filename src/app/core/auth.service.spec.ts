@@ -16,6 +16,7 @@ describe('AuthService', () => {
     prenom: 'Awa',
     nom: 'Diop',
     phone: '+221700000001',
+    canCreateOrganization: true,
   };
   const authResult: AuthResult = {
     user,

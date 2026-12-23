@@ -1,4 +1,5 @@
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:3000/api',
+  apiUrl: 'https://perle-mobile-api-8vo8.onrender.com/api',
+  //apiUrl: 'http://localhost:3000/api',
 };

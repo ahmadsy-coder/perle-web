@@ -1,6 +1,7 @@
-import { DatePipe, JsonPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DataView } from '../../shared/data-view';
 import { ApiService } from '../../core/api.service';
 import { FcfaPipe } from '../../core/format.pipe';
 import { CONTRIB_STATUS, FREQUENCIES, PAYMENT_METHODS, errMsg, label } from '../../core/labels';
@@ -9,7 +10,7 @@ import { OrgContext } from '../../core/org-context';
 
 @Component({
   selector: 'app-contributions',
-  imports: [FormsModule, FcfaPipe, DatePipe, JsonPipe],
+  imports: [FormsModule, FcfaPipe, DatePipe, DataView],
   template: `
     <div class="page-head"><h1>Cotisations</h1></div>
     <div class="tabs">
@@ -119,7 +120,7 @@ import { OrgContext } from '../../core/org-context';
           </form>
         </div>
       }
-      @if (contributionDetail(); as c) { <div class="card"><h3>Détail de la cotisation</h3><pre>{{ c | json }}</pre></div> }
+      @if (contributionDetail(); as c) { <div class="card"><h3>Détail de la cotisation</h3><app-data-view [data]="c" /></div> }
     }
 
     @if (tab() === 'plans') {
@@ -187,7 +188,7 @@ import { OrgContext } from '../../core/org-context';
           <div class="wide actions"><button class="btn" type="button" (click)="assigningPlan.set(null)">Fermer</button><button class="btn primary" [disabled]="saving()">Assigner</button></div>
         </form>
       }
-      @if (planMemberStatus(); as status) { <div class="card"><h3>Suivi des cotisations pour les membres</h3><pre>{{ status | json }}</pre></div> }
+      @if (planMemberStatus(); as status) { <div class="card"><h3>Suivi des cotisations pour les membres</h3><app-data-view [data]="status" /></div> }
     }
   `,
 })

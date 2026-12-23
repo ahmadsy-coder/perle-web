@@ -1,6 +1,6 @@
-import { JsonPipe } from '@angular/common';
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DataView } from '../../shared/data-view';
 import { ApiService } from '../../core/api.service';
 import { errMsg } from '../../core/labels';
 import { Organization } from '../../core/models';
@@ -8,7 +8,7 @@ import { OrgContext } from '../../core/org-context';
 
 @Component({
   selector: 'app-org-settings',
-  imports: [FormsModule, JsonPipe],
+  imports: [FormsModule, DataView],
   template: `
     <div class="page-head"><h1>Paramètres de l’organisation</h1></div>
     @if (error()) { <div class="alert">{{ error() }}</div> }
@@ -69,7 +69,7 @@ import { OrgContext } from '../../core/org-context';
           <button class="btn" (click)="settleWallet()">Solder le portefeuille</button>
         </div>
       }
-      @if (stats(); as data) { <div class="card"><h2>Statistiques de l’organisation</h2><pre>{{ data | json }}</pre></div> }
+      @if (stats(); as data) { <div class="card"><h2>Statistiques de l’organisation</h2><app-data-view [data]="data" /></div> }
     }
   `,
 })

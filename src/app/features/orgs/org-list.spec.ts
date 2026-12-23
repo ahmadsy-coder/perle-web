@@ -14,6 +14,7 @@ describe('OrgList', () => {
     prenom: 'Awa',
     nom: 'Diop',
     phone: '+221700000001',
+    canCreateOrganization: true,
   };
   const organization: Organization = {
     id: 'org-1',

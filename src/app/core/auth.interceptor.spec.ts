@@ -15,7 +15,7 @@ describe('authInterceptor', () => {
   let router: Router;
 
   const refreshedAuth: AuthResult = {
-    user: { id: 'u1', prenom: 'Awa', nom: 'Diop', phone: '+221700000001' },
+    user: { id: 'u1', prenom: 'Awa', nom: 'Diop', phone: '+221700000001', canCreateOrganization: true },
     accessToken: 'access-new',
     refreshToken: 'refresh-new',
   };

@@ -1,6 +1,7 @@
-import { DatePipe, JsonPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DataView } from '../../shared/data-view';
 import { ApiService } from '../../core/api.service';
 import { errMsg } from '../../core/labels';
 import { Member, NotificationItem, Pagination, PerleEvent } from '../../core/models';
@@ -8,7 +9,7 @@ import { OrgContext } from '../../core/org-context';
 
 @Component({
   selector: 'app-activities',
-  imports: [FormsModule, DatePipe, JsonPipe],
+  imports: [FormsModule, DatePipe, DataView],
   template: `
     <div class="page-head"><h1>Vie de l’organisation</h1></div>
     <div class="tabs">
@@ -89,7 +90,7 @@ import { OrgContext } from '../../core/org-context';
           } @empty { <div class="card empty">Aucun événement pour le moment.</div> }
         </div>
       }
-      @if (eventDetails(); as details) { <div class="card"><h3>Détail de l’événement</h3><pre>{{ details | json }}</pre></div> }
+      @if (eventDetails(); as details) { <div class="card"><h3>Détail de l’événement</h3><app-data-view [data]="details" /></div> }
       @if (editing(); as event) {
         <form class="card form-grid" (ngSubmit)="saveEvent()">
           <h3 class="wide">Modifier « {{ event.title }} »</h3>

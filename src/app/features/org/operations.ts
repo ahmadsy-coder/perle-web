@@ -1,6 +1,7 @@
-import { DatePipe, JsonPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DataView } from '../../shared/data-view';
 import { ApiService } from '../../core/api.service';
 import { FcfaPipe } from '../../core/format.pipe';
 import { errMsg, PAYMENT_METHODS } from '../../core/labels';
@@ -11,7 +12,7 @@ type OperationsTab = 'debts' | 'expenses' | 'transactions' | 'wallet' | 'subscri
 
 @Component({
   selector: 'app-operations',
-  imports: [FormsModule, DatePipe, JsonPipe, FcfaPipe],
+  imports: [FormsModule, DatePipe, FcfaPipe, DataView],
   template: `
     <div class="page-head"><h1>Finances et services</h1></div>
     <div class="tabs">
@@ -113,15 +114,15 @@ type OperationsTab = 'debts' | 'expenses' | 'transactions' | 'wallet' | 'subscri
           <div class="wide actions"><button class="btn" type="button" (click)="repaying.set(null)">Fermer</button><button class="btn primary" [disabled]="saving()">Enregistrer le remboursement</button></div>
         </form>
       }
-      @if (debtDetails(); as details) { <div class="card"><h3>Détail de la dette</h3><pre>{{ details | json }}</pre></div> }
-      @if (repaymentHistory(); as history) { <div class="card"><h3>Historique des remboursements</h3><pre>{{ history | json }}</pre></div> }
+      @if (debtDetails(); as details) { <div class="card"><h3>Détail de la dette</h3><app-data-view [data]="details" /></div> }
+      @if (repaymentHistory(); as history) { <div class="card"><h3>Historique des remboursements</h3><app-data-view [data]="history" /></div> }
     }
 
     @if (tab() === 'expenses') {
       <div class="page-head"><h2>Dépenses</h2>
         @if (ctx.canManage()) { <button class="btn primary" (click)="showExpenseForm.set(!showExpenseForm())">Nouvelle dépense</button> }
       </div>
-      @if (expenseStats(); as stats) { <div class="card"><h3>Statistiques</h3><pre>{{ stats | json }}</pre></div> }
+      @if (expenseStats(); as stats) { <div class="card"><h3>Statistiques</h3><app-data-view [data]="stats" /></div> }
       @if (showExpenseForm()) {
         <form class="card form-grid" (ngSubmit)="createExpense()">
           <label>Intitulé <input name="expenseTitle" [(ngModel)]="expenseForm.title" required minlength="2"></label>
@@ -165,15 +166,15 @@ type OperationsTab = 'debts' | 'expenses' | 'transactions' | 'wallet' | 'subscri
           } @empty { <tr><td colspan="6" class="muted center">Aucune dépense.</td></tr> }
         </tbody>
       </table></div> }
-      @if (expenseDetails(); as details) { <div class="card"><h3>Détail de la dépense</h3><pre>{{ details | json }}</pre></div> }
+      @if (expenseDetails(); as details) { <div class="card"><h3>Détail de la dépense</h3><app-data-view [data]="details" /></div> }
     }
 
     @if (tab() === 'transactions') {
       <div class="page-head"><h2>Transactions</h2>
         @if (ctx.isAdmin()) { <button class="btn" (click)="verifyIntegrity()">Vérifier la cohérence financière</button> }
       </div>
-      @if (transactionStats(); as stats) { <div class="card"><h3>Répartition par type</h3><pre>{{ stats | json }}</pre></div> }
-      @if (integrity(); as check) { <div class="card"><h3>Contrôle d’intégrité</h3><pre>{{ check | json }}</pre></div> }
+      @if (transactionStats(); as stats) { <div class="card"><h3>Répartition par type</h3><app-data-view [data]="stats" /></div> }
+      @if (integrity(); as check) { <div class="card"><h3>Contrôle d’intégrité</h3><app-data-view [data]="check" /></div> }
       <div class="filters">
         <input placeholder="Référence, membre…" [(ngModel)]="transactionSearch" (keyup.enter)="searchTransactions()">
         @if (ctx.canManage()) {
@@ -204,7 +205,7 @@ type OperationsTab = 'debts' | 'expenses' | 'transactions' | 'wallet' | 'subscri
             <td>{{ t.paymentStatus }}</td><td>{{ t.reference || '—' }} <button class="btn small" (click)="showTransaction(t)">Détails</button></td></tr>
         } @empty { <tr><td colspan="7" class="muted center">Aucune transaction.</td></tr> }</tbody>
       </table></div> }
-      @if (transactionDetails(); as details) { <div class="card"><h3>Détail de la transaction</h3><pre>{{ details | json }}</pre></div> }
+      @if (transactionDetails(); as details) { <div class="card"><h3>Détail de la transaction</h3><app-data-view [data]="details" /></div> }
     }
 
     @if (tab() === 'wallet') {
@@ -214,7 +215,7 @@ type OperationsTab = 'debts' | 'expenses' | 'transactions' | 'wallet' | 'subscri
         <div class="card kpi"><span class="muted">Revenus</span><strong>{{ w.totalIncome | fcfa }}</strong></div>
         <div class="card kpi"><span class="muted">Dépenses</span><strong>{{ w.totalExpenses | fcfa }}</strong></div>
       </div> }
-      @if (walletStats(); as s) { <div class="card"><h3>Statistiques du portefeuille</h3><pre>{{ s | json }}</pre></div> }
+      @if (walletStats(); as s) { <div class="card"><h3>Statistiques du portefeuille</h3><app-data-view [data]="s" /></div> }
       @if (ctx.canManage()) {
         <form class="card form-grid" (ngSubmit)="reconcileWallet()">
           <h3 class="wide">Rapprochement de caisse</h3>
@@ -246,7 +247,7 @@ type OperationsTab = 'debts' | 'expenses' | 'transactions' | 'wallet' | 'subscri
           <div class="wide"><button class="btn" [disabled]="saving()">Enregistrer les limites</button></div>
         </form>
       }
-      @if (usage(); as u) { <div class="card"><h3>Utilisation et recommandations</h3><pre>{{ u | json }}</pre></div> }
+      @if (usage(); as u) { <div class="card"><h3>Utilisation et recommandations</h3><app-data-view [data]="u" /></div> }
       @if (plans().length) { <div class="grid">
         @for (p of plans(); track planName(p)) {
           <div class="card">
