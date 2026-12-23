@@ -54,6 +54,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); out
 small { font-weight: 400; }
 .check { flex-direction: row; align-items: center; gap: .55rem; }
 .check input { width: auto; }
+.password-input { display: flex; gap: .5rem; align-items: center; }
+.password-input input { flex: 1; min-width: 0; }
+.password-input .btn { white-space: nowrap; }
+.password-rules { margin: -.25rem 0 .75rem; padding-left: 1.25rem; }
+.rule-ok { color: var(--green-dark); }
+.field-error { color: var(--danger); margin: -.25rem 0 .75rem; }
 .data-view { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .55rem; margin: 0; }
 .data-view-row { min-width: 0; padding: .65rem .75rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 .data-view-row dt { color: var(--muted); font-size: .76rem; font-weight: 700; margin-bottom: .15rem; }

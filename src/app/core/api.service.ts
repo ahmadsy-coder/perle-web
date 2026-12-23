@@ -209,6 +209,10 @@ export class ApiService {
   revokePushToken(token: string) { return this.deleteWithBody('/push-tokens/revoke', { token }); }
   revokeAllPushTokens() { return this.delete('/push-tokens/revoke-all'); }
 
+  changePassword(currentPassword: string, newPassword: string) {
+    return this.http.post<ApiResponse<unknown>>(`${API_URL}/auth/change-password`, { currentPassword, newPassword });
+  }
+
   private deleteWithBody<T>(path: string, body: unknown): Observable<T> {
     return this.http.delete<ApiResponse<T>>(`${API_URL}${path}`, { body }).pipe(map(r => r.data));
   }

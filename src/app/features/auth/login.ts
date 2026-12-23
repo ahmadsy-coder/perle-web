@@ -13,6 +13,7 @@ import { errMsg } from '../../core/labels';
         <h1>Perle</h1>
         <p class="muted">Connecte-toi pour gérer ta structure.</p>
         @if (error()) { <div class="alert">{{ error() }}</div> }
+        @if (notice) { <div class="success" role="status">{{ notice }}</div> }
         <label>Téléphone
           <input name="phone" [(ngModel)]="phone" required minlength="9" autocomplete="tel" placeholder="77 000 00 00">
         </label>
@@ -34,6 +35,7 @@ export class Login {
   password = '';
   loading = signal(false);
   error = signal('');
+  notice = typeof history !== 'undefined' ? String(history.state?.notice ?? '') : '';
 
   submit() {
     this.loading.set(true);
